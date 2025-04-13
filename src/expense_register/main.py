@@ -1,7 +1,7 @@
 from telegram import Update, InlineKeyboardMarkup
 from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, CallbackQueryHandler, CallbackContext
 from config import CREDENTIALS_GOOGLE_PATH, TELEGRAM_TOKEN, SPREADSHEET_ID, EXPENSE_WORKSHEET_ID
-from constants import PaymentMethod
+from constants import PaymentMethod, Message
 from sheet_service import SpreadSheetService
 from expense import ExpenseWorksheet
 from menu_template import MenuTemplate
@@ -53,8 +53,7 @@ async def back(update: Update, context: CallbackContext) -> None:
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Displays info on how to use the bot."""
     await update.message.reply_text(
-        "Use /start to test this bot. Use /clear to clear the stored data so that you can see "
-        "what happens, if the button data is not available. "
+        Message.HELP
     )
 
 if __name__ == "__main__":

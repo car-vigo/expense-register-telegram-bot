@@ -41,6 +41,8 @@ class Message:
     DESCRIPTION = "Descripción"
     REGISTER = "Registrar"
 
+    HELP = "Presiona /start para iniciar el bot"
+
 
 class Emoji:
     CASH = "💵"
