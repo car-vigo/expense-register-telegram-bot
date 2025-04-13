@@ -19,6 +19,13 @@ dependencies = [
 packages = [{include = "expense_register", from = "src"}]
 
 
+[tool.poetry.group.dev.dependencies]
+hupper = "^1.12.1"
+
+
+[tool.poetry.scripts]
+start = "expense_register.main:main"
+
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"

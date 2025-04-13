@@ -49,9 +49,9 @@ class Message:
 
     REGISTER_EXPENSE = "Registrar gasto"
     PAYMENT_METHOD = "Elige el método de pago"
-    AMOUNT = "Cantidad"
-    DESCRIPTION = "Descripción"
-    REGISTER = "Registrar"
+    AMOUNT = "Ingresa el monto del gasto"
+    DESCRIPTION = "Ingresa la descripción del gasto"
+    REGISTER_DONE = "Gasto registrado correctamente"
 
     HELP = "Presiona /start para iniciar el bot"
 
