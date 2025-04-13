@@ -8,4 +8,4 @@ class Routes:
     PAYMENT_METHOD = re.compile(r"^PAYMENT:.*")   
     AMOUNT = re.compile(r"^AMOUNT:.*")
     DESCRIPTION = re.compile(r"^DESCRIPTION:.*")
-
+    CANCEL = re.compile(r"^cancel$")

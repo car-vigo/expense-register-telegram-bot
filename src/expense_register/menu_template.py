@@ -1,7 +1,7 @@
 from telegram import InlineKeyboardButton
-from routes import Routes
+from expense_register.routes import Routes
 from typing import Tuple, List, Sequence
-from constants import Message, Emoji, PaymentMethod
+from expense_register.constants import Message, Emoji, PaymentMethod
 class MenuTemplate:
     BACK_BUTTON = InlineKeyboardButton("🔙 Volver", callback_data=Routes.BACK)
     @staticmethod
@@ -48,12 +48,13 @@ class MenuTemplate:
         return view_text, keyboard
 
     @staticmethod
-    def get_register_payment_method_view(payment_methods: list[PaymentMethod]) -> Tuple[str, List[InlineKeyboardButton]]:
-        keyboards = [[MenuTemplate.BACK_BUTTON]]
+    def get_register_payment_method_view() -> Tuple[str, List[InlineKeyboardButton]]:
+        keyboards = []
         payment_methods_view_text = f"{Message.PAYMENT_METHOD}\n\n"
-        payment_buttons: Sequence[InlineKeyboardButton] = []
-        for payment_method in payment_methods:
-            payment_buttons.append(InlineKeyboardButton(text=payment_method.value, callback_data=f"PAYMENT:{payment_method.value}"))
+        for payment_method in PaymentMethod.get_all_payment_methods():
+            keyboards.append([InlineKeyboardButton(text=payment_method, callback_data=f"PAYMENT:{payment_method}")])
+        back_button = [MenuTemplate.BACK_BUTTON]
+        keyboards.append(back_button)
         return payment_methods_view_text, keyboards
 
     @staticmethod
