@@ -1,6 +1,6 @@
 from telegram import Update, InlineKeyboardMarkup
 from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, CallbackQueryHandler, CallbackContext, ConversationHandler, MessageHandler, filters
-from expense_register.config import CREDENTIALS_GOOGLE_PATH, TELEGRAM_TOKEN, SPREADSHEET_ID, EXPENSE_WORKSHEET_ID
+from expense_register.config import CREDENTIALS_GOOGLE_PATH, TELEGRAM_TOKEN, SPREADSHEET_ID, EXPENSE_WORKSHEET_ID, AUTHORIZED_USERS
 from expense_register.constants import PaymentMethod, Message
 from expense_register.sheet_service import SpreadSheetService
 from expense_register.expense import ExpenseWorksheet
@@ -10,11 +10,16 @@ spread_sheet_service = SpreadSheetService(str(CREDENTIALS_GOOGLE_PATH))
 worksheet = spread_sheet_service.get_worksheet_by_id(SPREADSHEET_ID, EXPENSE_WORKSHEET_ID)
 expense_worksheet = ExpenseWorksheet(worksheet)
 
+
+
 SELECTING_PAYMENT_METHOD, TYPING_AMOUNT, TYPING_DESCRIPTION = range(3)
 def split_payment_method(payment_method: str) -> str:
     return payment_method.split(':')[1] if ':' in payment_method else payment_method
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if update.message.from_user.id not in AUTHORIZED_USERS:
+        await update.message.reply_text(Message.NOT_AUTHORIZED)
+        return
     view_text, keyboard = MenuTemplate.get_main_menu()
     await update.message.reply_text(view_text, reply_markup=InlineKeyboardMarkup(keyboard))
 
@@ -46,10 +51,17 @@ async def register_payment_method(update: Update, context: ContextTypes.DEFAULT_
 async def register_amount(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # Replace comma with period to handle both decimal separators
     amount_text = update.message.text.replace(',', '.')
-    context.user_data['new_expense']['amount'] = float(amount_text)
-    print(f"Amount: {context.user_data['new_expense']['amount']}")
-    await update.message.reply_text(Message.DESCRIPTION)
-    return TYPING_DESCRIPTION
+    try:
+        amount = float(amount_text)
+        if amount <= 0:
+            raise ValueError("Amount must be positive")
+        context.user_data['new_expense']['amount'] = amount
+        await update.message.reply_text(Message.DESCRIPTION)
+        return TYPING_DESCRIPTION
+    except ValueError:
+        await update.message.reply_text(f"{Message.FORMAT_ERROR}. {Message.AMOUNT}")
+        return TYPING_AMOUNT
+
 
 async def register_description(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     context.user_data['new_expense']['description'] = update.message.text
@@ -66,15 +78,12 @@ async def register_description(update: Update, context: ContextTypes.DEFAULT_TYP
         reply_text += f"\n\nSi quieres registrar otro gasto, usa el comando /start"
     except Exception as e:
         print(f"Error saving expense: {e}")
-        reply_text = "Hubo un error al guardar el gasto. Inténtalo de nuevo o contacta al administrador."
+        reply_text = Message.REGISTER_ERROR
     finally:
         context.user_data.pop('new_expense', None)
 
     await update.message.reply_text(reply_text)
     return ConversationHandler.END
-
-
-
 
 
 async def back(update: Update, context: CallbackContext) -> None:

@@ -18,11 +18,16 @@ class Config:
     
     def get_expense_worksheet_id(self):
         return self.config["expense_worksheet_id"]
+    
+    def get_authorized_users(self):
+        return self.config["authorized_users"]
+
 
 config = Config()
 TELEGRAM_TOKEN = config.get_telegram_token()
 SPREADSHEET_ID = config.get_spreadsheet_id()
 EXPENSE_WORKSHEET_ID = config.get_expense_worksheet_id()
+AUTHORIZED_USERS = config.get_authorized_users()
 
 if __name__ == "__main__":
     print("CREDENTIALS_GOOGLE_PATH", CREDENTIALS_GOOGLE_PATH)

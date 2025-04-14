@@ -52,6 +52,8 @@ class Message:
     AMOUNT = "Ingresa el monto del gasto"
     DESCRIPTION = "Ingresa la descripción del gasto"
     REGISTER_DONE = "Gasto registrado correctamente"
+    REGISTER_ERROR = "Hubo un error al guardar el gasto. Inténtalo de nuevo o contacta al administrador."
+    NOT_AUTHORIZED = "No tienes permisos para usar este bot"
 
     HELP = "Presiona /start para iniciar el bot"
 
