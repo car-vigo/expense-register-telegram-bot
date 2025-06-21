@@ -1,6 +1,7 @@
 import gspread
 from datetime import datetime
 from gspread.utils import ValueInputOption
+from expense_register.constants import ColumnsOrder
 class ExpenseWorksheet:
     def __init__(self, worksheet: gspread.Worksheet):
         self.worksheet = worksheet
@@ -23,4 +24,13 @@ class ExpenseWorksheet:
 
     def add_expense(self, payment_method: str, amount: float, description: str):
         today = datetime.now().strftime("%d-%m")
-        self.worksheet.append_row([today, payment_method, amount, description],value_input_option=ValueInputOption.user_entered)
+        
+        num_columns = len([attr for attr in dir(ColumnsOrder) if not attr.startswith('__')])
+        row_data = [None] * num_columns
+
+        row_data[ColumnsOrder.DATE] = today
+        row_data[ColumnsOrder.DESCRIPTION] = description
+        row_data[ColumnsOrder.AMOUNT] = amount
+        row_data[ColumnsOrder.PAYMENT_METHOD] = payment_method
+        
+        self.worksheet.append_row(row_data,value_input_option=ValueInputOption.user_entered)

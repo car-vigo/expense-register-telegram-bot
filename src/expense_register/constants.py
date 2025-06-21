@@ -38,6 +38,12 @@ class PaymentMethod(Enum):
     AMEX_DEB = credit_card(CardType.AMEX, Person.DEB)
     DEBIT = CardType.DEBIT
 
+class ColumnsOrder:
+    DATE = 0
+    DESCRIPTION = 1
+    AMOUNT = 2
+    PAYMENT_METHOD = 3
+
 class Message:
     LAST_EXPENSES = "Últimos gastos"
     MAIN_MENU = "Menú principal"

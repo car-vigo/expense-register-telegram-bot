@@ -1,7 +1,7 @@
 from telegram import InlineKeyboardButton
 from expense_register.routes import Routes
 from typing import Tuple, List, Sequence
-from expense_register.constants import Message, Emoji, PaymentMethod
+from expense_register.constants import Message, Emoji, PaymentMethod, ColumnsOrder
 class MenuTemplate:
     BACK_BUTTON = InlineKeyboardButton("🔙 Volver", callback_data=Routes.BACK)
     @staticmethod
@@ -26,10 +26,10 @@ class MenuTemplate:
             for row in table[1:]:
                 # Check if we have enough columns
                 if len(row) >= 3:
-                    date = row[0]
-                    method = row[1]
-                    amount = row[2]
-                    description = row[3]
+                    date = row[ColumnsOrder.DATE]
+                    description = row[ColumnsOrder.DESCRIPTION]
+                    amount = row[ColumnsOrder.AMOUNT]
+                    method = row[ColumnsOrder.PAYMENT_METHOD]
                     
                     # Add emojis based on payment method
                     method_emoji = Emoji.CREDIT_CARD if "VISA" in method else Emoji.CASH if "EFECTIVO" in method else Emoji.TRANSFER
