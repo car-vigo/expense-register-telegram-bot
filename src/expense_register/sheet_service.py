@@ -1,14 +1,15 @@
+from expense_register.config import GOOGLE_CREDENTIALS, SPREADSHEET_ID, EXPENSE_WORKSHEET_ID
 import gspread
 from google.oauth2.service_account import Credentials
-from pathlib import Path
+
 
 SCOPE = [
     "https://www.googleapis.com/auth/spreadsheets",
 ]
 
 class SpreadSheetService:
-    def __init__(self, credentials_path: str):
-        self.credentials = Credentials.from_service_account_file(credentials_path, scopes=SCOPE)
+    def __init__(self, credentials_info: dict):
+        self.credentials = Credentials.from_service_account_info(credentials_info, scopes=SCOPE)
         self.client = gspread.authorize(self.credentials)
         self.spreadsheets : dict[str, gspread.Spreadsheet] = {}
     
@@ -27,12 +28,12 @@ class SpreadSheetService:
         worksheets = self.get_worksheets(spreadsheet_id)
         for worksheet in worksheets:
             if worksheet.id == worksheet_id:
+                print(worksheet.title)
                 return worksheet
         raise ValueError(f"Worksheet with id {worksheet_id} not found")
     
 if __name__ == "__main__":
-    from config import CREDENTIALS_GOOGLE_PATH, SPREADSHEET_ID, EXPENSE_WORKSHEET_ID
-    spread_sheet_service = SpreadSheetService(str(CREDENTIALS_GOOGLE_PATH))
+    spread_sheet_service = SpreadSheetService(GOOGLE_CREDENTIALS)
     worksheet = spread_sheet_service.get_worksheet_by_id(SPREADSHEET_ID, EXPENSE_WORKSHEET_ID)
     print(worksheet.get_all_values())
 

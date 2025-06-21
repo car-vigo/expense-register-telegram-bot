@@ -1,26 +1,43 @@
 from pathlib import Path
 import json
+import os
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).parent.parent.parent
 
-CREDENTIALS_GOOGLE_PATH = BASE_DIR / "config" / "google_credentials.json"
-CONFIG_PATH = BASE_DIR / "config" / "config.json"
+# Load environment variables from .env file
+dotenv_path = BASE_DIR / ".env"
+load_dotenv(dotenv_path=dotenv_path)
+
 
 class Config:
-    def __init__(self):
-        with open(CONFIG_PATH, "r") as f:
-            self.config = json.load(f)
-
     def get_telegram_token(self):
-        return self.config["telegram_token"]
+        return os.getenv("TELEGRAM_TOKEN")
 
     def get_spreadsheet_id(self):
-        return self.config["spreadsheet_id"]
-    
+        return os.getenv("SPREADSHEET_ID")
+
     def get_expense_worksheet_id(self):
-        return self.config["expense_worksheet_id"]
-    
+        worksheet_id = os.getenv("EXPENSE_WORKSHEET_ID")
+        if worksheet_id and worksheet_id.isdigit():
+            return int(worksheet_id)
+        return None
+
     def get_authorized_users(self):
-        return self.config["authorized_users"]
+        auth_users_str = os.getenv("AUTHORIZED_USERS")
+        if auth_users_str:
+            return [int(user.strip()) for user in auth_users_str.split(",")]
+        return []
+
+    def get_google_credentials(self):
+        creds_json_str = os.getenv("GOOGLE_CREDENTIALS_JSON")
+        if creds_json_str:
+            try:
+                return json.loads(creds_json_str)
+            except json.JSONDecodeError:
+                print("Error: GOOGLE_CREDENTIALS_JSON is not a valid JSON string.")
+                return None
+        return None
 
 
 config = Config()
@@ -28,12 +45,14 @@ TELEGRAM_TOKEN = config.get_telegram_token()
 SPREADSHEET_ID = config.get_spreadsheet_id()
 EXPENSE_WORKSHEET_ID = config.get_expense_worksheet_id()
 AUTHORIZED_USERS = config.get_authorized_users()
+GOOGLE_CREDENTIALS = config.get_google_credentials()
 
 if __name__ == "__main__":
-    print("CREDENTIALS_GOOGLE_PATH", CREDENTIALS_GOOGLE_PATH)
-    print("CREDENTIALS_GOOGLE_PATH.exists()", CREDENTIALS_GOOGLE_PATH.exists())
-
-    print("TELEGRAM_TOKEN", TELEGRAM_TOKEN)
-    print("SPREADSHEET_ID", SPREADSHEET_ID)
-    print("EXPENSE_WORKSHEET_ID", EXPENSE_WORKSHEET_ID)
+    print("TELEGRAM_TOKEN:", TELEGRAM_TOKEN)
+    print("SPREADSHEET_ID:", SPREADSHEET_ID)
+    print("EXPENSE_WORKSHEET_ID:", EXPENSE_WORKSHEET_ID)
+    print("AUTHORIZED_USERS:", AUTHORIZED_USERS)
+    google_creds_status = "set" if GOOGLE_CREDENTIALS is not None else "not set"
+    print(f"GOOGLE_CREDENTIALS is {google_creds_status}")
+    print("GOOGLE_CREDENTIALS:", GOOGLE_CREDENTIALS)
 

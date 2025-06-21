@@ -1,12 +1,12 @@
 from telegram import Update, InlineKeyboardMarkup
 from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, CallbackQueryHandler, CallbackContext, ConversationHandler, MessageHandler, filters
-from expense_register.config import CREDENTIALS_GOOGLE_PATH, TELEGRAM_TOKEN, SPREADSHEET_ID, EXPENSE_WORKSHEET_ID, AUTHORIZED_USERS
+from expense_register.config import GOOGLE_CREDENTIALS, TELEGRAM_TOKEN, SPREADSHEET_ID, EXPENSE_WORKSHEET_ID, AUTHORIZED_USERS
 from expense_register.constants import PaymentMethod, Message
 from expense_register.sheet_service import SpreadSheetService
 from expense_register.expense import ExpenseWorksheet
 from expense_register.menu_template import MenuTemplate
 from expense_register.routes import Routes
-spread_sheet_service = SpreadSheetService(str(CREDENTIALS_GOOGLE_PATH))  
+spread_sheet_service = SpreadSheetService(GOOGLE_CREDENTIALS)
 worksheet = spread_sheet_service.get_worksheet_by_id(SPREADSHEET_ID, EXPENSE_WORKSHEET_ID)
 expense_worksheet = ExpenseWorksheet(worksheet)
 
