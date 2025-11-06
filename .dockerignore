@@ -1,0 +1,26 @@
+# Git
+.git
+.gitignore
+
+# Poetry
+.venv
+dist/
+*.egg-info
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# IDE / Editor specific
+.vscode/
+.idea/
+
+# Other
+README.md 
